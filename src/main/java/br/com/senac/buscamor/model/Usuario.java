@@ -1,5 +1,6 @@
 package br.com.senac.buscamor.model;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -14,47 +15,65 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "usuarios")
 public class Usuario implements UserDetails {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
-    private String login;
+    @Column(nullable = false, length = 120)
+    private String nome;
+
+    @Column(nullable = false, unique = true, length = 160)
+    private String email;
+
+    @Column(nullable = false, unique = true, length = 14)
+    private String cpf;
 
     @Column(nullable = false)
     private String senha;
 
+    @Column(nullable = false, length = 20)
+    private String telefone;
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private UserRole role;
+
+    @Column(nullable = false)
+    private boolean ativo = true;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime criadoEm;
 
     public Usuario() {
     }
 
-    public Usuario(String login, String senha, UserRole role) {
-        this.login = login;
+    public Usuario(String nome, String email, String cpf, String senha,
+                   String telefone, UserRole role) {
+        this.nome = nome;
+        this.email = email;
+        this.cpf = cpf;
         this.senha = senha;
+        this.telefone = telefone;
         this.role = role;
+    }
+
+    @PrePersist
+    protected void aoCriar() {
+        if (criadoEm == null) {
+            criadoEm = LocalDateTime.now();
+        }
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (this.role == UserRole.ADMIN) {
-            return List.of(
-                    new SimpleGrantedAuthority("ROLE_ADMIN"),
-                    new SimpleGrantedAuthority("ROLE_USER"),
-                    new SimpleGrantedAuthority("ROLE_FUNC"));
-                    
-        } else if (this.role == UserRole.FUNC) {
-            return List.of(
-                new SimpleGrantedAuthority("ROLE_FUNC"),
-                new SimpleGrantedAuthority("ROLE_USER"));
-             } else {
-        
-        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
-        }
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override
@@ -64,40 +83,30 @@ public class Usuario implements UserDetails {
 
     @Override
     public String getUsername() {
-        return login;
+        return email;
     }
 
-    public Long getId() {
-        return id;
+    @Override
+    public boolean isEnabled() {
+        return ativo;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getSenha() {
-        return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
-    }
-
-    public UserRole getRole() {
-        return role;
-    }
-
-    public void setRole(UserRole role) {
-        this.role = role;
-    }
-
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getCpf() { return cpf; }
+    public void setCpf(String cpf) { this.cpf = cpf; }
+    public String getSenha() { return senha; }
+    public void setSenha(String senha) { this.senha = senha; }
+    public String getTelefone() { return telefone; }
+    public void setTelefone(String telefone) { this.telefone = telefone; }
+    public UserRole getRole() { return role; }
+    public void setRole(UserRole role) { this.role = role; }
+    public boolean isAtivo() { return ativo; }
+    public void setAtivo(boolean ativo) { this.ativo = ativo; }
+    public LocalDateTime getCriadoEm() { return criadoEm; }
+    public void setCriadoEm(LocalDateTime criadoEm) { this.criadoEm = criadoEm; }
 }
-
