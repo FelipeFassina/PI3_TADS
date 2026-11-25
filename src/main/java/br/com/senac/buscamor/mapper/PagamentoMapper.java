@@ -13,7 +13,6 @@ public class PagamentoMapper {
             pagamento.getId(),
             pagamento.getReserva().getId(),
             pagamento.getValor(),
-            pagamento.getMetodo(),
             pagamento.getStatus(),
             pagamento.getCriadoEm(),
             pagamento.getPagoEm()

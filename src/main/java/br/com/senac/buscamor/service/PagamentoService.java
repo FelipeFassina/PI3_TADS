@@ -97,7 +97,6 @@ public class PagamentoService {
         if (pagamento == null) return;
 
         pagamento.setCodigoTransacao(paymentId);
-        pagamento.setMetodo(mapearMetodoPagamento(paymentType));
 
         if ("approved".equalsIgnoreCase(statusMP)) {
             pagamento.setStatus(StatusPagamento.APROVADO);
@@ -120,21 +119,5 @@ public class PagamentoService {
             .map(pagamentoMapper::toStatusDTO)
             .toList();
     }
-
-    private MetodoPagamento mapearMetodoPagamento(String paymentType) {
-        if (paymentType == null) return null;
-        return switch (paymentType.toLowerCase()) {
-            case "bank_transfer", "pix" -> MetodoPagamento.values()[0];
-            default -> {
-                for (MetodoPagamento m : MetodoPagamento.values()) {
-                    if (m.name().equalsIgnoreCase(paymentType)
-                        || (paymentType.contains("credit") && m.name().contains("CREDITO"))
-                        || (paymentType.contains("debit") && m.name().contains("DEBITO"))) {
-                        yield m;
-                    }
-                }
-                yield MetodoPagamento.values()[0];
-            }
-        };
-    }
+    
 }

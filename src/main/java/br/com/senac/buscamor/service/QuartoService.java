@@ -78,7 +78,10 @@ public class QuartoService {
         return quartoMapper.toExibicaoDTO(buscarEntidadePorId(id));
     }
 
-    public List<QuartoExibicaoDTO> buscarDisponiveis(LocalDateTime checkIn, LocalDateTime checkOut) {
+public List<QuartoExibicaoDTO> buscarDisponiveis(LocalDateTime checkIn, LocalDateTime checkOut) {
+        if (checkIn.isBefore(LocalDateTime.now().minusMinutes(5))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível buscar disponibilidade para datas ou horários passados.");
+        }
         if (!checkOut.isAfter(checkIn)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data de check-out deve ser posterior ao check-in.");
         }

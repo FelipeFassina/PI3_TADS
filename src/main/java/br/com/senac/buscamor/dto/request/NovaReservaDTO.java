@@ -2,7 +2,7 @@ package br.com.senac.buscamor.dto.request;
 
 import java.time.LocalDateTime;
 
-import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -13,13 +13,12 @@ public record NovaReservaDTO(
     Long quartoId,
 
     @NotNull(message = "Informe a data de check-in")
-    @Future(message = "O check-in deve ser futuro")
+    @FutureOrPresent(message = "Não é possível agendar em datas ou horários passados")
     LocalDateTime dataCheckIn,
 
     @NotNull(message = "Informe a data de check-out")
-    @Future(message = "O check-out deve ser futuro")
-    LocalDateTime dataCheckOut
-
-) {
+    @FutureOrPresent(message = "O check-out deve ser no presente ou futuro")
+    LocalDateTime dataCheckOut)
+     {
     
 }

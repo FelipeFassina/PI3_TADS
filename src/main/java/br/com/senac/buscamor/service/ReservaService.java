@@ -41,8 +41,11 @@ public class ReservaService {
         this.reservaMapper = reservaMapper;
     }
 
-    @Transactional
+ @Transactional
     public ReservaResumoDTO criarReserva(NovaReservaDTO dto, Usuario cliente) {
+        if (dto.dataCheckIn().isBefore(LocalDateTime.now().minusMinutes(5))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível reservar em uma data ou horário que já passou.");
+        }
         if (!dto.dataCheckOut().isAfter(dto.dataCheckIn())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data/hora de check-out deve ser posterior ao check-in.");
         }

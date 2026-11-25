@@ -28,10 +28,6 @@ public class Pagamento {
     private BigDecimal valor;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 30)
-    private MetodoPagamento metodo;
-
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatusPagamento status = StatusPagamento.PENDENTE;
 
@@ -68,9 +64,6 @@ public class Pagamento {
 
     public BigDecimal getValor() { return valor; }
     public void setValor(BigDecimal valor) { this.valor = valor; }
-
-    public MetodoPagamento getMetodo() { return metodo; }
-    public void setMetodo(MetodoPagamento metodo) { this.metodo = metodo; }
 
     public StatusPagamento getStatus() { return status; }
     public void setStatus(StatusPagamento status) { this.status = status; }

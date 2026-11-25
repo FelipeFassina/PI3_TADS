@@ -28,24 +28,24 @@ public class MercadoPagoService {
 
     public record PreferenciaMP(String id, String checkoutUrl) {}
 
-    public PreferenciaMP criarCheckout(String tituloItem, BigDecimal valor, String externalReference, String emailPagador) {
-        Map<String, Object> body = Map.of(
-            "items", List.of(Map.of(
-                "title", tituloItem,
-                "quantity", 1,
-                "currency_id", "BRL",
-                "unit_price", valor
-            )),
-            "payer", Map.of("email", emailPagador),
-            "external_reference", externalReference,
-            "notification_url", webhookUrl,
-            "back_urls", Map.of(
-                "success", frontendUrl + "/confirmacao.html?status=aprovado",
-                "failure", frontendUrl + "/confirmacao.html?status=recusado",
-                "pending", frontendUrl + "/confirmacao.html?status=pendente"
-            ),
-            "auto_return", "approved"
-        );
+public PreferenciaMP criarCheckout(String tituloItem, BigDecimal valor, String externalReference, String emailPagador) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("items", List.of(Map.of(
+            "title", tituloItem,
+            "quantity", 1,
+            "currency_id", "BRL",
+            "unit_price", valor
+        )));
+        body.put("external_reference", externalReference);
+        body.put("back_urls", Map.of(
+            "success", frontendUrl + "/confirmacao.html?status=aprovado",
+            "failure", frontendUrl + "/confirmacao.html?status=recusado",
+            "pending", frontendUrl + "/confirmacao.html?status=pendente"
+        ));
+
+        if (webhookUrl != null && webhookUrl.startsWith("https://") && !webhookUrl.contains("seu-tunel-ngrok")) {
+            body.put("notification_url", webhookUrl);
+        }
 
         try {
             Map<String, Object> response = restClient.post()
@@ -64,8 +64,8 @@ public class MercadoPagoService {
             String checkoutUrl = String.valueOf(response.get("init_point"));
             return new PreferenciaMP(prefId, checkoutUrl);
 
-        } catch (ResponseStatusException e) {
-            throw e;
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Mercado Pago recusou: " + e.getResponseBodyAsString());
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Erro ao comunicar com o Mercado Pago: " + e.getMessage());
         }

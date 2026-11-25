@@ -11,7 +11,6 @@ public record PagamentoStatusResponseDTO(
     Long id,
     Long reservaId,
     BigDecimal valor,
-    MetodoPagamento metodo,
     StatusPagamento status,
     LocalDateTime criadoEm,
     LocalDateTime pagoEm
