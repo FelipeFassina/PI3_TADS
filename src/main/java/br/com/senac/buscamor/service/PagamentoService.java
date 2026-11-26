@@ -14,7 +14,6 @@ import br.com.senac.buscamor.dto.request.CriarPagamentoDTO;
 import br.com.senac.buscamor.dto.response.PagamentoCheckoutResponseDTO;
 import br.com.senac.buscamor.dto.response.PagamentoStatusResponseDTO;
 import br.com.senac.buscamor.mapper.PagamentoMapper;
-import br.com.senac.buscamor.model.MetodoPagamento;
 import br.com.senac.buscamor.model.Pagamento;
 import br.com.senac.buscamor.model.Reserva;
 import br.com.senac.buscamor.model.StatusPagamento;
@@ -91,7 +90,6 @@ public class PagamentoService {
 
         String statusMP = String.valueOf(dadosMP.get("status"));
         String externalRef = String.valueOf(dadosMP.get("external_reference"));
-        String paymentType = String.valueOf(dadosMP.get("payment_type_id"));
 
         Pagamento pagamento = pagamentoRepository.findByExternalReference(externalRef).orElse(null);
         if (pagamento == null) return;

@@ -16,14 +16,18 @@ import br.com.senac.buscamor.dto.request.LoginDTO;
 import br.com.senac.buscamor.dto.response.LoginResponseDTO;
 import br.com.senac.buscamor.dto.response.UsuarioPerfil;
 import br.com.senac.buscamor.mapper.UsuarioMapper;
+import br.com.senac.buscamor.model.Reserva;
 import br.com.senac.buscamor.model.UserRole;
 import br.com.senac.buscamor.model.Usuario;
+import br.com.senac.buscamor.repository.ReservaRepository;
 import br.com.senac.buscamor.repository.UsuarioRepository;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final ReservaRepository reservaRepository;
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -31,12 +35,14 @@ public class UsuarioService {
 
     public UsuarioService(
         UsuarioRepository usuarioRepository,
+        ReservaRepository reservaRepository,
         UsuarioMapper usuarioMapper,
         PasswordEncoder passwordEncoder,
         AuthenticationManager authenticationManager,
         JwtService jwtService
     ) {
         this.usuarioRepository = usuarioRepository;
+        this.reservaRepository = reservaRepository;
         this.usuarioMapper = usuarioMapper;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -51,11 +57,6 @@ public class UsuarioService {
     @Transactional
     public UsuarioPerfil cadastrarFuncionario(CadastroUsuarioDTO dto) {
         return salvarUsuarioComRole(dto, UserRole.FUNC);
-    }
-
-    @Transactional
-    public UsuarioPerfil cadastrarAdmin(CadastroUsuarioDTO dto) {
-        return salvarUsuarioComRole(dto, UserRole.ADMIN);
     }
 
     private UsuarioPerfil salvarUsuarioComRole(CadastroUsuarioDTO dto, UserRole role) {
@@ -99,5 +100,33 @@ public class UsuarioService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
         usuario.setAtivo(ativo);
         return usuarioMapper.toPerfilDTO(usuarioRepository.save(usuario));
+    }
+
+@Transactional
+    public void removerFuncionario(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException("Funcionário não encontrado."));
+
+        if (usuario.getRole() != UserRole.FUNC) {
+            throw new IllegalArgumentException("Apenas contas de funcionários podem ser removidas.");
+        }
+
+        List<Reserva> reservas = reservaRepository.findAll();
+        for (Reserva reserva : reservas) {
+            boolean alterado = false;
+            if (reserva.getFuncionarioCheckIn() != null && reserva.getFuncionarioCheckIn().getId().equals(id)) {
+                reserva.setFuncionarioCheckIn(null);
+                alterado = true;
+            }
+            if (reserva.getFuncionarioCheckOut() != null && reserva.getFuncionarioCheckOut().getId().equals(id)) {
+                reserva.setFuncionarioCheckOut(null);
+                alterado = true;
+            }
+            if (alterado) {
+                reservaRepository.save(reserva);
+            }
+        }
+
+        usuarioRepository.delete(usuario);
     }
 }

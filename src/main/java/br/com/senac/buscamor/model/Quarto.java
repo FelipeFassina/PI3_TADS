@@ -26,7 +26,13 @@ public class Quarto {
     private String nome;
 
     @Column(length = 1000)
-    private String descricao;
+    private String caracteristicas;
+
+    @Column(length = 150)
+    private String tituloDescricao;
+
+    @Column(length = 1000)
+    private String descricaoDetalhada;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precoDiaria;
@@ -41,18 +47,65 @@ public class Quarto {
     public Quarto() {
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getNumero() { return numero; }
-    public void setNumero(String numero) { this.numero = numero; }
-    public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
-    public String getDescricao() { return descricao; }
-    public void setDescricao(String descricao) { this.descricao = descricao; }
-    public BigDecimal getPrecoDiaria() { return precoDiaria; }
-    public void setPrecoDiaria(BigDecimal precoDiaria) { this.precoDiaria = precoDiaria; }
-    public String getImagemUrl() { return imagemUrl; }
-    public void setImagemUrl(String imagemUrl) { this.imagemUrl = imagemUrl; }
-    public StatusQuarto getStatus() { return status; }
-    public void setStatus(StatusQuarto status) { this.status = status; }
+    public Long getId() { 
+        return id; 
+    }
+    public void setId(Long id) { 
+        this.id = id; 
+    }
+    public String getNumero() {
+         return numero; 
+        }
+    public void setNumero(String numero) { 
+        this.numero = numero; 
+    }
+    public String getNome() { 
+        return nome; 
+    }
+    public void setNome(String nome) { 
+        this.nome = nome;
+     }
+
+    public String getCaracteristicas() {
+        return caracteristicas;
+    }
+
+    public void setCaracteristicas(String caracteristicas) {
+        this.caracteristicas = caracteristicas;
+    }
+
+    public String getTituloDescricao() {
+        return tituloDescricao;
+    }
+
+    public void setTituloDescricao(String tituloDescricao) {
+        this.tituloDescricao = tituloDescricao;
+    }
+
+    public String getDescricaoDetalhada() {
+        return descricaoDetalhada;
+    }
+
+    public void setDescricaoDetalhada(String descricaoDetalhada) {
+        this.descricaoDetalhada = descricaoDetalhada;
+    }
+
+    public BigDecimal getPrecoDiaria() { 
+        return precoDiaria; 
+    }
+    public void setPrecoDiaria(BigDecimal precoDiaria) { 
+        this.precoDiaria = precoDiaria; 
+    }
+    public String getImagemUrl() { 
+        return imagemUrl; 
+    }
+    public void setImagemUrl(String imagemUrl) { 
+        this.imagemUrl = imagemUrl; 
+    }
+    public StatusQuarto getStatus() { 
+        return status; 
+    }
+    public void setStatus(StatusQuarto status) { 
+        this.status = status; 
+    }
 }

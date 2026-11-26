@@ -14,11 +14,25 @@ public class QuartoMapper {
         Quarto quarto = new Quarto();
         quarto.setNumero(dto.numero());
         quarto.setNome(dto.nome());
-        quarto.setDescricao(dto.descricao());
+        quarto.setCaracteristicas(dto.caracteristicas());
+        quarto.setTituloDescricao(dto.tituloDescricao());
+        quarto.setDescricaoDetalhada(dto.descricaoDetalhada());
         quarto.setPrecoDiaria(dto.precoDiaria());
         quarto.setImagemUrl(dto.imagemUrl());
         quarto.setStatus(StatusQuarto.ATIVO);
         return quarto;
+    }
+
+    public void atualizarEntidade(Quarto quarto, CadastrarQuartoDTO dto) {
+        quarto.setNumero(dto.numero());
+        quarto.setNome(dto.nome());
+        quarto.setCaracteristicas(dto.caracteristicas());
+        quarto.setTituloDescricao(dto.tituloDescricao());
+        quarto.setDescricaoDetalhada(dto.descricaoDetalhada());
+        quarto.setPrecoDiaria(dto.precoDiaria());
+        if (dto.imagemUrl() != null && !dto.imagemUrl().isBlank()) {
+            quarto.setImagemUrl(dto.imagemUrl());
+        }
     }
 
     public QuartoExibicaoDTO toExibicaoDTO(Quarto quarto) {
@@ -26,7 +40,9 @@ public class QuartoMapper {
             quarto.getId(),
             quarto.getNumero(),
             quarto.getNome(),
-            quarto.getDescricao(),
+            quarto.getCaracteristicas(),
+            quarto.getTituloDescricao(),
+            quarto.getDescricaoDetalhada(),
             quarto.getPrecoDiaria(),
             quarto.getImagemUrl(),
             quarto.getStatus()

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,7 +48,7 @@ public class AdminController {
 
     //UPLOAD DE FOTO
     @PostMapping("/upload")
-    public ResponseEntity uploadImagem (@RequestParam ("arquivo") MultipartFile arquivo) {
+    public ResponseEntity uploadImagem(@RequestParam("arquivo") MultipartFile arquivo) {
         String url = arquivoService.salvarImagemQuarto(arquivo);
         return ResponseEntity.ok(Map.of("imagemUrl", url));
     }
@@ -76,7 +77,7 @@ public class AdminController {
         @PathVariable Long id,
         @RequestBody @Valid AtualizarStatusQuartoDTO dto
     ) {
-        return ResponseEntity.ok(quartoService.atualizarStatus(id, dto.status()));
+        return ResponseEntity.ok(quartoService.alterarStatus(id, dto.status()));
     }
 
     //GESTÃO DE FUNCIONÁRIOS E ADMINISTRADORES
@@ -90,16 +91,17 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.cadastrarFuncionario(dto));
     }
 
-    @PostMapping("/administradores")
-    public ResponseEntity<UsuarioPerfil> cadastrarAdmin(@RequestBody @Valid CadastroUsuarioDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.cadastrarAdmin(dto));
-    }
-
     @PatchMapping("/usuarios/{id}/status")
     public ResponseEntity<UsuarioPerfil> alterarStatusUsuario(
         @PathVariable Long id,
         @RequestParam boolean ativo
     ) {
         return ResponseEntity.ok(usuarioService.alterarStatus(id, ativo));
+    }
+
+    @DeleteMapping("/funcionarios/{id}")
+    public ResponseEntity<Void> removerFuncionario(@PathVariable Long id) {
+        usuarioService.removerFuncionario(id);
+        return ResponseEntity.noContent().build();
     }
 }

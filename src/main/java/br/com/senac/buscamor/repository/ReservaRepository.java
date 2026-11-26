@@ -16,6 +16,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     List<Reserva> findByStatusOrderByDataCheckInAsc(StatusReserva status);
 
+    List<Reserva> findByStatusAndCriadaEmBefore(StatusReserva status, LocalDateTime limite);
+
     @Query("""
         SELECT COUNT(r) > 0 FROM Reserva r
         WHERE r.quarto.id = :quartoId

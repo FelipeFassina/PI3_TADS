@@ -26,42 +26,6 @@ public class QuartoService {
         this.quartoMapper = quartoMapper;
     }
 
-    @Transactional
-    public QuartoExibicaoDTO cadastrar(CadastrarQuartoDTO dto) {
-        if (quartoRepository.existsByNumero(dto.numero())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe um quarto cadastrado com o número " + dto.numero());
-        }
-
-        Quarto quarto = quartoMapper.toEntity(dto);
-        return quartoMapper.toExibicaoDTO(quartoRepository.save(quarto));
-    }
-
-    @Transactional
-    public QuartoExibicaoDTO atualizar(Long id, CadastrarQuartoDTO dto) {
-        Quarto quarto = buscarEntidadePorId(id);
-
-        if (!quarto.getNumero().equals(dto.numero()) && quartoRepository.existsByNumero(dto.numero())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe outro quarto com o número " + dto.numero());
-        }
-
-        quarto.setNumero(dto.numero());
-        quarto.setNome(dto.nome());
-        quarto.setDescricao(dto.descricao());
-        quarto.setPrecoDiaria(dto.precoDiaria());
-        if (dto.imagemUrl() != null && !dto.imagemUrl().isBlank()) {
-            quarto.setImagemUrl(dto.imagemUrl());
-        }
-
-        return quartoMapper.toExibicaoDTO(quartoRepository.save(quarto));
-    }
-
-    @Transactional
-    public QuartoExibicaoDTO atualizarStatus(Long id, StatusQuarto novoStatus) {
-        Quarto quarto = buscarEntidadePorId(id);
-        quarto.setStatus(novoStatus);
-        return quartoMapper.toExibicaoDTO(quartoRepository.save(quarto));
-    }
-
     public List<QuartoExibicaoDTO> listarAtivos() {
         return quartoRepository.findByStatus(StatusQuarto.ATIVO).stream()
             .map(quartoMapper::toExibicaoDTO)
@@ -75,23 +39,67 @@ public class QuartoService {
     }
 
     public QuartoExibicaoDTO buscarPorId(Long id) {
-        return quartoMapper.toExibicaoDTO(buscarEntidadePorId(id));
+        Quarto quarto = buscarEntidadePorId(id);
+        return quartoMapper.toExibicaoDTO(quarto);
     }
 
-public List<QuartoExibicaoDTO> buscarDisponiveis(LocalDateTime checkIn, LocalDateTime checkOut) {
-        if (checkIn.isBefore(LocalDateTime.now().minusMinutes(5))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível buscar disponibilidade para datas ou horários passados.");
-        }
+    public List<QuartoExibicaoDTO> listarDisponiveis(LocalDateTime checkIn, LocalDateTime checkOut) {
         if (!checkOut.isAfter(checkIn)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data de check-out deve ser posterior ao check-in.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O horário de check-out deve ser posterior ao check-in.");
         }
-        return quartoRepository.buscarDisponiveisNoPeriodo(checkIn, checkOut).stream()
+
+        return quartoRepository.findDisponiveisNoPeriodo(checkIn, checkOut).stream()
             .map(quartoMapper::toExibicaoDTO)
             .toList();
     }
 
+    @Transactional
+    public QuartoExibicaoDTO cadastrar(CadastrarQuartoDTO dto) {
+        validarNumeroUnico(dto.numero(), null);
+
+        Quarto quarto = quartoMapper.toEntity(dto);
+        return quartoMapper.toExibicaoDTO(quartoRepository.save(quarto));
+    }
+
+    @Transactional
+    public QuartoExibicaoDTO atualizar(Long id, CadastrarQuartoDTO dto) {
+        Quarto quarto = buscarEntidadePorId(id);
+        validarNumeroUnico(dto.numero(), id);
+
+        quartoMapper.atualizarEntidade(quarto, dto);
+        return quartoMapper.toExibicaoDTO(quartoRepository.save(quarto));
+    }
+
+    @Transactional
+    public QuartoExibicaoDTO alterarStatus(Long id, StatusQuarto novoStatus) {
+        Quarto quarto = buscarEntidadePorId(id);
+        quarto.setStatus(novoStatus);
+        return quartoMapper.toExibicaoDTO(quartoRepository.save(quarto));
+    }
+
     public Quarto buscarEntidadePorId(Long id) {
         return quartoRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quarto não encontrado."));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Suíte não encontrada."));
+    }
+
+    private void validarNumeroUnico(String numeroInformado, Long idIgnorado) {
+        if (numeroInformado == null || !numeroInformado.matches("\\d+")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O número da suíte deve conter apenas algarismos numéricos.");
+        }
+
+        int valorNovo = Integer.parseInt(numeroInformado);
+
+        boolean jaExiste = quartoRepository.findAll().stream()
+            .filter(q -> idIgnorado == null || !q.getId().equals(idIgnorado))
+            .anyMatch(q -> q.getNumero() != null
+                && q.getNumero().matches("\\d+")
+                && Integer.parseInt(q.getNumero()) == valorNovo);
+
+        if (jaExiste) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Já existe uma suíte cadastrada com o número " + numeroInformado + " (equivalente a " + String.format("%02d", valorNovo) + ")."
+            );
+        }
     }
 }

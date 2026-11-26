@@ -1,7 +1,6 @@
 package br.com.senac.buscamor.service;
 
-
-//REGRA DE NEGOCIO
+// REGRA DE NEGOCIO
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -9,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -41,7 +41,7 @@ public class ReservaService {
         this.reservaMapper = reservaMapper;
     }
 
- @Transactional
+    @Transactional
     public ReservaResumoDTO criarReserva(NovaReservaDTO dto, Usuario cliente) {
         if (dto.dataCheckIn().isBefore(LocalDateTime.now().minusMinutes(5))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível reservar em uma data ou horário que já passou.");
@@ -137,6 +137,21 @@ public class ReservaService {
         reserva.setFuncionarioCheckOut(funcionario);
 
         return reservaMapper.toResumoDTO(reservaRepository.save(reserva));
+    }
+
+    @Scheduled(fixedRate = 60000)
+    @Transactional
+    public void cancelarReservasExpiradas() {
+        LocalDateTime limite = LocalDateTime.now().minusMinutes(18);
+        List<Reserva> expiradas = reservaRepository.findByStatusAndCriadaEmBefore(StatusReserva.PENDENTE, limite);
+
+        for (Reserva reserva : expiradas) {
+            reserva.setStatus(StatusReserva.CANCELADA);
+        }
+
+        if (!expiradas.isEmpty()) {
+            reservaRepository.saveAll(expiradas);
+        }
     }
 
     public Reserva buscarEntidadePorId(Long id) {

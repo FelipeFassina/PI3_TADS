@@ -40,6 +40,6 @@ public class QuartoController {
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime checkIn,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime checkOut
     ) {
-        return ResponseEntity.ok(quartoService.buscarDisponiveis(checkIn, checkOut));
+        return ResponseEntity.ok(quartoService.listarDisponiveis(checkIn, checkOut));
     }
 }
